@@ -320,13 +320,12 @@ export default function TechOrbit({ rings: groups }: { rings: string[][] }) {
       <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0">
         <defs>
           <filter id="sticker-outline" x="-12%" y="-6%" width="124%" height="112%" colorInterpolationFilters="sRGB">
-            <feMorphology in="SourceAlpha" operator="dilate" radius="3.5" result="dilated" />
-            <feGaussianBlur in="dilated" stdDeviation="0.6" result="smooth" />
-            <feComponentTransfer in="smooth" result="sharp">
-              <feFuncA type="linear" slope="8" intercept="-2" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="blur" />
+            <feComponentTransfer in="blur" result="smooth">
+              <feFuncA type="linear" slope="3.2" intercept="-0.35" />
             </feComponentTransfer>
             <feFlood floodColor="#ffffff" result="white" />
-            <feComposite in="white" in2="sharp" operator="in" result="outline" />
+            <feComposite in="white" in2="smooth" operator="in" result="outline" />
             <feMerge>
               <feMergeNode in="outline" />
               <feMergeNode in="SourceGraphic" />
