@@ -3,12 +3,14 @@ import { useReducedMotion } from 'framer-motion';
 
 /**
  * The hero film: Sandeep walks toward the camera and settles into a portrait.
- * It is one transparent video (VP9-alpha WebM for Chrome/Firefox/Edge, HEVC-alpha for Safari),
- * so the page itself is the backdrop.
+ * — Chrome / Edge / Firefox / Android: plays VP9-alpha WebM (`hero-walk.webm`).
+ * — iOS (all browsers use WebKit) & macOS Safari: plays a stacked-alpha H.264 MP4
+ *   (`hero-walk-ios.mp4`, top half = RGB, bottom half = grayscale alpha matte) and
+ *   composites true transparency onto the canvas at 24fps so there is never a black box.
  *
- * Each frame is painted onto a canvas, and the "falling into shadow" fade is painted *on her*
- * (source-atop) in the page's background colour. She stays fully opaque, so nothing behind
- * her — like the giant name — ever shows through.
+ * Each frame is painted onto a canvas, and the "falling into shadow" fade is painted *on him*
+ * (source-atop) in the page's background colour. He stays fully opaque, so nothing behind
+ * him — like the giant name — ever shows through.
  *   light — clean white studio, soft fade at the very bottom
  *   dark  — rim light (CSS), lower body sinking into the dark
  * It plays once after the loader, then holds on the final frame with a gentle "breathing" idle.
@@ -16,10 +18,22 @@ import { useReducedMotion } from 'framer-motion';
 
 const SRC = {
   webm: '/assets/hero-walk.webm?v=2',
+  iosMp4: '/assets/hero-walk-ios.mp4?v=1',
   start: '/assets/hero-walk-start.webp?v=2',
   end: '/assets/hero-walk-end.webp?v=2',
   width: 620,
   height: 906,
+  stackedW: 466,
+  stackedH: 680,
+};
+
+// WebKit (all iOS browsers + macOS Safari) does not support VP9 WebM with alpha.
+const needsStackedAlpha = () => {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  const isIOS = /iP(hone|ad|od)/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+  return isIOS || isSafari;
 };
 
 /** Shadow fade per theme: [position 0–1, opacity of background colour]. */
@@ -48,7 +62,8 @@ export default function HeroVideo({ play }: { play: boolean }) {
   const stillRef = useRef<HTMLImageElement | null>(null);
   const reduce = useReducedMotion();
   const [ended, setEnded] = useState(false);
-  const src = { url: SRC.webm, type: 'video/webm' };
+  const [stacked] = useState(() => needsStackedAlpha());
+  const src = stacked ? { url: SRC.iosMp4, type: 'video/mp4' } : { url: SRC.webm, type: 'video/webm' };
 
   // Paint the current frame (or a still) plus the theme's shadow fade.
   useEffect(() => {
@@ -59,23 +74,56 @@ export default function HeroVideo({ play }: { play: boolean }) {
     let raf = 0;
     let vfc = 0;
 
+    // Offscreen scratch canvases for stacked-alpha compositing (iOS / Safari).
+    const ow = SRC.stackedW;
+    const oh = SRC.stackedH;
+    const rgbCanvas = stacked ? document.createElement('canvas') : null;
+    const alphaCanvas = stacked ? document.createElement('canvas') : null;
+    if (rgbCanvas && alphaCanvas) {
+      rgbCanvas.width = ow;
+      rgbCanvas.height = oh;
+      alphaCanvas.width = ow;
+      alphaCanvas.height = oh;
+    }
+    const rgbCtx = rgbCanvas?.getContext('2d', { willReadFrequently: true }) ?? null;
+    const alphaCtx = alphaCanvas?.getContext('2d', { willReadFrequently: true }) ?? null;
+
     const still = new Image();
     still.src = reduce ? SRC.end : SRC.start;
     stillRef.current = still;
 
     const paint = () => {
-      const source: CanvasImageSource | null = video && started && video.readyState >= 2 ? video : still.complete && still.naturalWidth ? still : null;
-      if (!source) return;
+      const useVideo = Boolean(video && started && video.readyState >= 2);
+      if (!useVideo && !(still.complete && still.naturalWidth)) return;
       const { width: w, height: h } = canvas;
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(source, 0, 0, w, h);
+
+      if (useVideo && stacked && video && rgbCanvas && rgbCtx && alphaCtx) {
+        const vw = video.videoWidth || ow;
+        const vh = (video.videoHeight || oh * 2) / 2;
+        rgbCtx.drawImage(video, 0, 0, vw, vh, 0, 0, ow, oh);
+        alphaCtx.drawImage(video, 0, vh, vw, vh, 0, 0, ow, oh);
+        const rgbImg = rgbCtx.getImageData(0, 0, ow, oh);
+        const alphaData = alphaCtx.getImageData(0, 0, ow, oh).data;
+        const d = rgbImg.data;
+        for (let i = 0; i < d.length; i += 4) {
+          d[i + 3] = alphaData[i];
+        }
+        rgbCtx.putImageData(rgbImg, 0, 0);
+        ctx.drawImage(rgbCanvas, 0, 0, w, h);
+      } else if (useVideo && video) {
+        ctx.drawImage(video, 0, 0, w, h);
+      } else {
+        ctx.drawImage(still, 0, 0, w, h);
+      }
+
       const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
       const [r, g, b] = bgRgb();
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
       for (const [at, a] of FADE[theme]) grad.addColorStop(at, `rgba(${r},${g},${b},${a})`);
-      ctx.globalCompositeOperation = 'source-atop'; // only on her pixels
+      ctx.globalCompositeOperation = 'source-atop'; // only on his pixels
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = 'source-over';
@@ -115,7 +163,7 @@ export default function HeroVideo({ play }: { play: boolean }) {
       v?.removeEventListener('seeked', paint);
       v?.removeEventListener('ended', onEnded);
     };
-  }, [reduce]);
+  }, [reduce, stacked]);
 
   useEffect(() => {
     const v = videoRef.current;
