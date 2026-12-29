@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll } from 'framer-motion';
-import { ArrowUp, ArrowUpRight, Check, Copy, Download, Github, Linkedin, Mail } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Check, Copy, Download, Github, Linkedin, Phone } from 'lucide-react';
 import { profile } from '../data/portfolio';
 import { scrollToId } from '../lib/scroll';
 import SectionLabel from './ui/SectionLabel';
@@ -55,7 +55,7 @@ function BackToTop() {
 const links = [
   { label: 'LinkedIn', href: profile.links.linkedin, icon: Linkedin, note: 'sandeepkatnaik' },
   { label: 'GitHub', href: profile.links.github, icon: Github, note: '@SandeepKatnaik' },
-  { label: 'Email', href: `mailto:${profile.email}`, icon: Mail, note: profile.phone },
+  { label: 'Contact', href: `tel:${profile.phone.replace(/[^+\d]/g, '')}`, icon: Phone, note: profile.phone },
   ...(profile.resume ? [{ label: 'Résumé', href: profile.resume, icon: Download, note: 'PDF', download: true }] : []),
 ];
 
