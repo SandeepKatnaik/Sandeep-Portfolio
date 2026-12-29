@@ -317,6 +317,23 @@ export default function TechOrbit({ rings: groups }: { rings: string[][] }) {
     >
       <div aria-hidden="true" className="orbit-floor" />
       <svg ref={backSvg} aria-hidden="true" className="absolute inset-0 z-[5] h-full w-full" />
+      <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0">
+        <defs>
+          <filter id="sticker-outline" x="-12%" y="-6%" width="124%" height="112%" colorInterpolationFilters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="3.5" result="dilated" />
+            <feGaussianBlur in="dilated" stdDeviation="0.6" result="smooth" />
+            <feComponentTransfer in="smooth" result="sharp">
+              <feFuncA type="linear" slope="8" intercept="-2" />
+            </feComponentTransfer>
+            <feFlood floodColor="#ffffff" result="white" />
+            <feComposite in="white" in2="sharp" operator="in" result="outline" />
+            <feMerge>
+              <feMergeNode in="outline" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+      </svg>
       <div ref={figureWrap} className="spin-figure absolute z-10" aria-hidden="true">
         <canvas ref={canvas} width={SPRITE.fw} height={SPRITE.fh} className="block h-full w-full" />
       </div>

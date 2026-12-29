@@ -7,7 +7,7 @@ const listeners = new Set<() => void>();
 const root = () => document.documentElement;
 
 export function getTheme(): Theme {
-  return root().dataset.theme === 'light' ? 'light' : 'dark';
+  return root().dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
 function apply(theme: Theme) {
@@ -57,6 +57,6 @@ export function useTheme(): Theme {
       return () => listeners.delete(cb);
     },
     getTheme,
-    () => 'dark' as Theme,
+    () => 'light' as Theme,
   );
 }

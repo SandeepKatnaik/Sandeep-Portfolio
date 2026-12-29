@@ -129,7 +129,6 @@ export default function Contact() {
             <p>
               © {new Date().getFullYear()} {profile.name}. Designed &amp; built by me.
             </p>
-            <p className="font-mono text-[11px] tracking-[0.12em] text-faint uppercase">React · TypeScript · GSAP · Framer Motion · Lenis</p>
           </div>
           <div className="flex items-center gap-5">
             <span className="hidden font-mono text-[11px] tracking-[0.2em] text-muted uppercase sm:block">Back to top</span>

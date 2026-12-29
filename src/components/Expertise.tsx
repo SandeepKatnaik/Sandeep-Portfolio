@@ -78,7 +78,7 @@ export default function Expertise() {
 
       <Reveal className="-mx-4 mb-20 md:-mx-8 md:mb-28">
         <TechOrbit rings={ORBITS} />
-        <p className="mt-2 text-center font-mono text-[10px] tracking-[0.22em] text-faint uppercase">Scroll or drag to turn me · {ALL_SKILLS.length} skills in orbit</p>
+        <p className="mt-2 text-center font-mono text-[10px] tracking-[0.22em] text-faint uppercase">Scroll or drag to turn me · skills in orbit</p>
       </Reveal>
 
       <div className="grid gap-12 md:grid-cols-12 md:gap-6">

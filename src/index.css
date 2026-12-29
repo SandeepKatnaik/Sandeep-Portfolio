@@ -242,10 +242,10 @@ html.lenis body {
 }
 .spin-figure canvas {
   transition: filter 0.9s var(--ease-out-expo);
-  filter: drop-shadow(0 30px 40px rgba(20, 20, 20, 0.14));
+  filter: url(#sticker-outline) drop-shadow(0 12px 24px rgba(20, 20, 20, 0.18));
 }
 :root[data-theme='dark'] .spin-figure canvas {
-  filter: brightness(0.92) contrast(1.1) drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.5)) drop-shadow(0 -2px 8px rgba(255, 255, 255, 0.1));
+  filter: brightness(0.95) contrast(1.06) url(#sticker-outline);
 }
 .orbit-path {
   fill: none;
