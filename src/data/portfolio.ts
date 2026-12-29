@@ -7,7 +7,7 @@ export const profile = {
   fullName: 'Sandeep Katnaik',
   name: 'Sandeep Katnaik',
   first: 'Sandeep',
-  email: 'sandeepkatnaik2231@gmail.com',
+  email: 'sandeepkatnaik2231`@gmail.com',
   phone: '+91-8788256976',
   location: 'Maharashtra, India',
   timezone: 'Asia/Kolkata',

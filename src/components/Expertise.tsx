@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { projectsUsing, skillCategories } from '../data/portfolio';
 
-const ALL_SKILLS = [...new Set(skillCategories.flatMap((c) => c.skills))];
-
 // Three orbits, two categories each; every skill appears once.
 const byId = (id: string) => skillCategories.find((c) => c.id === id)?.skills ?? [];
 const ORBITS = (() => {
